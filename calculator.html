@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f0f10;
+      font-family: 'Inter', sans-serif;
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -20%, rgba(120, 87, 255, 0.15), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(60, 40, 140, 0.08), transparent);
+    }
+
+    .card {
+      width: 320px;
+      background: #141415;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow:
+        0 0 0 1px rgba(255,255,255,0.03),
+        0 32px 64px rgba(0, 0, 0, 0.6),
+        0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .header {
+      padding: 20px 24px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .header-title {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.25);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .display {
+      padding: 16px 24px 20px;
+      text-align: right;
+    }
+
+    .expression {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.3);
+      min-height: 20px;
+      margin-bottom: 4px;
+      letter-spacing: 0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .result {
+      font-size: 42px;
+      font-weight: 300;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+
+    .result.small {
+      font-size: 28px;
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.06);
+      margin: 0 16px;
+    }
+
+    .buttons {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    button {
+      height: 60px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      transition: all 0.1s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    button:active {
+      transform: scale(0.93);
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0);
+      transition: background 0.1s ease;
+    }
+
+    button:hover::after {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-number {
+      background: #1e1e20;
+      color: rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-operator {
+      background: rgba(120, 87, 255, 0.12);
+      color: #a78bfa;
+      border: 1px solid rgba(120, 87, 255, 0.2);
+    }
+
+    .btn-operator:hover::after {
+      background: rgba(120, 87, 255, 0.1);
+    }
+
+    .btn-action {
+      background: #1e1e20;
+      color: rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 13px;
+    }
+
+    .btn-equals {
+      background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #ffffff;
+      border: none;
+      font-size: 20px;
+      box-shadow: 0 4px 16px rgba(124, 58, 237, 0.35);
+    }
+
+    .btn-equals:hover::after {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .btn-zero {
+      grid-column: span 2;
+      text-align: left;
+      padding-left: 22px;
+    }
+
+    .btn-clear {
+      color: #f87171;
+      background: rgba(248, 113, 113, 0.08);
+      border: 1px solid rgba(248, 113, 113, 0.15);
+    }
+
+    .btn-clear:hover::after {
+      background: rgba(248, 113, 113, 0.08);
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+
+    .pop {
+      animation: pop 0.12s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <span class="header-title">Calculator</span>
+    </div>
+
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="buttons">
+      <button class="btn-action btn-clear" onclick="handleClear()">AC</button>
+      <button class="btn-action" onclick="handleToggleSign()">+/−</button>
+      <button class="btn-action" onclick="handlePercent()">%</button>
+      <button class="btn-operator" onclick="handleOperator('÷')">÷</button>
+
+      <button class="btn-number" onclick="handleNumber('7')">7</button>
+      <button class="btn-number" onclick="handleNumber('8')">8</button>
+      <button class="btn-number" onclick="handleNumber('9')">9</button>
+      <button class="btn-operator" onclick="handleOperator('×')">×</button>
+
+      <button class="btn-number" onclick="handleNumber('4')">4</button>
+      <button class="btn-number" onclick="handleNumber('5')">5</button>
+      <button class="btn-number" onclick="handleNumber('6')">6</button>
+      <button class="btn-operator" onclick="handleOperator('−')">−</button>
+
+      <button class="btn-number" onclick="handleNumber('1')">1</button>
+      <button class="btn-number" onclick="handleNumber('2')">2</button>
+      <button class="btn-number" onclick="handleNumber('3')">3</button>
+      <button class="btn-operator" onclick="handleOperator('+')">+</button>
+
+      <button class="btn-number btn-zero" onclick="handleNumber('0')">0</button>
+      <button class="btn-number" onclick="handleDot()">.</button>
+      <button class="btn-equals" onclick="handleEquals()">=</button>
+    </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let previous = '';
+    let operator = null;
+    let shouldResetCurrent = false;
+
+    const resultEl = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+
+    function updateDisplay() {
+      resultEl.textContent = current;
+      resultEl.className = 'result' + (current.length > 9 ? ' small' : '');
+    }
+
+    function animateButton(el) {
+      el.classList.remove('pop');
+      void el.offsetWidth;
+      el.classList.add('pop');
+    }
+
+    function handleNumber(n) {
+      if (shouldResetCurrent) {
+        current = n;
+        shouldResetCurrent = false;
+      } else {
+        current = current === '0' ? n : current + n;
+      }
+      updateDisplay();
+    }
+
+    function handleDot() {
+      if (shouldResetCurrent) {
+        current = '0.';
+        shouldResetCurrent = false;
+      } else if (!current.includes('.')) {
+        current += '.';
+      }
+      updateDisplay();
+    }
+
+    function handleOperator(op) {
+      if (operator && !shouldResetCurrent) {
+        calculate();
+      }
+      previous = current;
+      operator = op;
+      shouldResetCurrent = true;
+      expressionEl.textContent = previous + ' ' + operator;
+    }
+
+    function calculate() {
+      if (!operator || !previous) return;
+      const a = parseFloat(previous);
+      const b = parseFloat(current);
+      let result;
+      switch (operator) {
+        case '+': result = a + b; break;
+        case '−': result = a - b; break;
+        case '×': result = a * b; break;
+        case '÷': result = b !== 0 ? a / b : 'Error'; break;
+      }
+      expressionEl.textContent = previous + ' ' + operator + ' ' + current + ' =';
+      current = result === 'Error' ? 'Error' : String(parseFloat(result.toFixed(10)));
+      operator = null;
+      previous = '';
+      shouldResetCurrent = true;
+      updateDisplay();
+    }
+
+    function handleEquals() {
+      calculate();
+    }
+
+    function handleClear() {
+      current = '0';
+      previous = '';
+      operator = null;
+      shouldResetCurrent = false;
+      expressionEl.textContent = '';
+      updateDisplay();
+    }
+
+    function handleToggleSign() {
+      if (current !== '0') {
+        current = current.startsWith('-') ? current.slice(1) : '-' + current;
+        updateDisplay();
+      }
+    }
+
+    function handlePercent() {
+      current = String(parseFloat(current) / 100);
+      updateDisplay();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key >= '0' && e.key <= '9') handleNumber(e.key);
+      else if (e.key === '.') handleDot();
+      else if (e.key === '+') handleOperator('+');
+      else if (e.key === '-') handleOperator('−');
+      else if (e.key === '*') handleOperator('×');
+      else if (e.key === '/') { e.preventDefault(); handleOperator('÷'); }
+      else if (e.key === 'Enter' || e.key === '=') handleEquals();
+      else if (e.key === 'Escape') handleClear();
+      else if (e.key === 'Backspace') {
+        if (current.length > 1) current = current.slice(0, -1);
+        else current = '0';
+        updateDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
